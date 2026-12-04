@@ -1,0 +1,15 @@
+{
+ "surum": "2026.12.04.1",
+ "tarih": "2026-12-04T10:41:37",
+ "notlar": "İlk sürüm",
+ "dosyalar": {
+  "index.html": {
+   "sha256": "ec7902b126278147fba6de73977f39f501bce174e8a01ababe442945e192c3b0",
+   "boyut": 870432
+  },
+  "shim.js": {
+   "sha256": "951eb748c7c8e65ef826769031f84e1c78ac446295b9fcf669bd8e217ed50ef7",
+   "boyut": 26737
+  }
+ }
+}
