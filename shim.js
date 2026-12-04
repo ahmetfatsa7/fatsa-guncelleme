@@ -38,6 +38,13 @@
     else { const k = kopya(veri); STORE.set(yol, k); N.dbYaz(yol, JSON.stringify(k)); }
     bildir();
   }
+  // Ortak klasörde başka bilgisayarın kaydettikleri: belleğe al, ekranlar kendini yeniler (geri yazılmaz)
+  if (N.disDegisiklik) N.disDegisiklik(L => {
+    hazir.then(() => {
+      for (const [yol, metin] of L || []) { if (metin == null) STORE.delete(yol); else STORE.set(yol, JSON.parse(metin)); }
+      bildir();
+    });
+  });
   function belgeSnap(yol) {
     const id = yol.split('/').pop(), v = STORE.get(yol);
     const veri = v === undefined ? undefined : dondur(kopya(v));
@@ -294,7 +301,10 @@
   #fz-ayar p{margin:6px 0;color:#4a4640}#fz-ayar input[type=password]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9d3c7;border-radius:8px;font:inherit}
   #fz-ayar button{font:600 14px Inter,-apple-system,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid #1f3a6e;background:#1f3a6e;color:#fff;cursor:pointer;margin:8px 8px 0 0}
   #fz-ayar button.g{background:transparent;color:#1f3a6e}#fz-ayar .m{font-size:13px;margin-top:8px;min-height:1em}
-  #fz-ayar .m.h{color:#b42318}#fz-ayar .m.o{color:#1f7a44}`;
+  #fz-ayar .m.h{color:#b42318}#fz-ayar .m.o{color:#1f7a44}
+  #fz-diger{position:fixed;top:44px;right:10px;z-index:2147483000;max-width:340px;font:13px/1.45 Inter,-apple-system,Segoe UI,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #e3c77a;background:#fff8e1;color:#5c4400;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  #fz-diger button{margin-left:8px;border:0;background:transparent;color:#5c4400;font-weight:700;cursor:pointer}
+  @media print{#fz-diger{display:none!important}}`;
   function durumCiz() {
     let el = document.getElementById('fz-durum');
     if (!el) {
@@ -327,8 +337,13 @@
       <p>Uygulama sürümü: <b id="fz-sur">…</b>. Güncellemeler kendiliğinden denetlenir; yeni sürüm varsa üstte "Güncelleme var" düğmesi çıkar. Verileriniz güncellemeden etkilenmez.</p>
       <div><button class="g" id="fz-gd">Şimdi denetle</button></div>
       <div class="m" id="fz-gm"></div>
+      <h3>Veri klasörü</h3>
+      <p>Veriler şu klasörde: <b id="fz-vy">…</b></p>
+      <p>İki bilgisayarda aynı verilerle çalışmak için her iki bilgisayarda da Dropbox gibi eşitlenen <b>aynı</b> klasörü seçin. Kayıtlar kayıt kayıt birleştirilir: bir bilgisayarın değişikliği diğerininkini silmez; ikisi aynı kaydı değiştirirse en son kaydedilen kalır. Diğer bilgisayarın kaydettikleri birkaç saniye içinde ekrana gelir.</p>
+      <div><button class="g" id="fz-vs">Veri klasörünü değiştir…</button></div>
+      <div class="m" id="fz-vm"></div>
       <h3>Klasörler</h3>
-      <p>Veriler: Belgeler › FatsaInsaat › veri · Yedekler: Belgeler › FatsaInsaat › Yedekler (her gün otomatik yedek alınır).</p>
+      <p>Yedekler: Belgeler › FatsaInsaat › Yedekler (her gün otomatik yedek alınır).</p>
       <div><button class="g" id="fz-vk">Veri klasörünü aç</button><button class="g" id="fz-yk">Yedek klasörünü aç</button></div>
       <div style="text-align:right;margin-top:14px"><button class="g" id="fz-kapat">Kapat</button></div></div>`;
     document.body.appendChild(w);
@@ -339,6 +354,16 @@
     if (N.arayuzBilgi) N.arayuzBilgi().then(b => { $('#fz-sur').textContent = b.surum + ' (uygulama ' + b.kabuk + ')'; });
     $('#fz-gd').onclick = async () => { const m = $('#fz-gm'); m.className = 'm'; m.textContent = 'Denetleniyor…'; const g = await guncelle(true); m.className = 'm ' + (g && g.hata ? 'h' : 'o'); m.textContent = g && g.hata ? g.hata : g && g.var ? 'Yeni sürüm var: ' + g.surum + '. Üstteki düğmeye basın.' : g && g.kabuk ? 'Uygulamanın yeni bir kurulumu gerekiyor (üstteki düğme).' : 'Uygulama güncel.'; };
     $('#fz-vk').onclick = () => N.klasorAc('veri');
+    const vyYaz = () => N.veriBilgi && N.veriBilgi().then(b => { $('#fz-vy').textContent = b.yol + (b.varsayilan ? ' (bu bilgisayar)' : ''); });
+    vyYaz();
+    $('#fz-vs').onclick = async () => {
+      const m = $('#fz-vm');
+      if (!N.veriKlasoruSec) return;
+      m.className = 'm'; m.textContent = 'Klasör seçin…';
+      const r = await N.veriKlasoruSec();
+      if (r && r.ok) { m.className = 'm o'; m.textContent = 'Veriler artık burada: ' + r.yol + '. Uygulama yenileniyor…'; setTimeout(() => location.reload(), 1500); }
+      else m.textContent = '';
+    };
     $('#fz-yk').onclick = () => N.klasorAc('yedek');
     $('#fz-bag').onclick = async () => {
       const k = $('#fz-k').value.trim(), m = $('#fz-km');
@@ -372,6 +397,17 @@
     };
   }
   window.__fatsaAyar = ayarAc;
+
+  // ---------- Aynı veri başka bilgisayarda da açıksa uyar ----------
+  let digerKapatildi = '';
+  if (N.digerAcik) N.digerAcik(L => {
+    const el = document.getElementById('fz-diger'), anahtar = (L || []).join(',');
+    if (!L || !L.length || anahtar === digerKapatildi) { if (el) el.remove(); return; }
+    const k = el || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fz-diger' }));
+    k.textContent = 'Veriler şu an ' + L.join(', ') + ' bilgisayarında da açık. Değişiklikler kayıt kayıt birleştirilir; aynı kaydı iki yerde aynı anda değiştirmeyin.';
+    const b = document.createElement('button'); b.textContent = 'Tamam'; b.onclick = () => { digerKapatildi = anahtar; k.remove(); };
+    k.appendChild(b);
+  });
 
   // ---------- Güncelleme düğmesi ----------
   function guncDugme(g) {
