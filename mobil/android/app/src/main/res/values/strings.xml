@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fatsa İnşaat</string>
+    <string name="title_activity_main">Fatsa İnşaat</string>
+    <string name="package_name">com.fatsainsaat.mobil</string>
+    <string name="custom_url_scheme">com.fatsainsaat.mobil</string>
+</resources>

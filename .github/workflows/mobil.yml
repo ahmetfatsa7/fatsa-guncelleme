@@ -1,0 +1,76 @@
+# Fatsa İnşaat mobil uygulaması: her değişiklikte Android APK derlenir ve
+# "Sürümler" (Releases) sayfasına konur; iPhone projesi de derlenip denetlenir.
+# Telefondan indirme adresi:
+#   https://github.com/ahmetfatsa7/fatsa-guncelleme/releases/latest/download/FatsaInsaat.apk
+name: Mobil uygulama
+
+on:
+  push:
+    paths:
+      - 'mobil/**'
+      - '.github/workflows/mobil.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npx cap sync android
+      - name: APK derle
+        working-directory: mobil/android
+        env:
+          FATSA_SURUM_KODU: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../FatsaInsaat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FatsaInsaat-android
+          path: mobil/FatsaInsaat.apk
+      - name: Sürümler sayfasına koy
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobil-1.0.${{ github.run_number }}
+          name: Fatsa İnşaat mobil 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            Android: FatsaInsaat.apk dosyasını telefona indirip açın.
+            iPhone: mobil/OKUBENI.md'deki Xcode adımları.
+          files: mobil/FatsaInsaat.apk
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: iPhone projesini derle (imzasız, denetim için)
+        working-directory: mobil/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -80

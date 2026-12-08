@@ -1,0 +1,38 @@
+{
+  "appId": "com.fatsainsaat.mobil",
+  "appName": "Fatsa İnşaat",
+  "webDir": "www",
+  "server": {
+    "url": "https://claude.ai/artifact/JXMG2pe3Gakn1a1Pamq7HL",
+    "errorPath": "hata.html",
+    "allowNavigation": [
+      "claude.ai",
+      "*.claude.ai",
+      "*.claudeusercontent.com",
+      "claudeusercontent.com",
+      "accounts.google.com",
+      "appleid.apple.com",
+      "idmsa.apple.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "backgroundColor": "#f6f0e4",
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "insetsHandling": "native"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#f6f0e4"
+    }
+  }
+}
