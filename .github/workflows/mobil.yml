@@ -29,7 +29,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
       - name: APK derle
         env:
           FATSA_SURUM_KODU: ${{ github.run_number }}
