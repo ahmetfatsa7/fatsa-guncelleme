@@ -14,6 +14,11 @@ on:
 permissions:
   contents: write
 
+# Aynı anda iki derleme aynı sürüm sayfasına yazmasın.
+concurrency:
+  group: mobil
+  cancel-in-progress: false
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -44,6 +49,7 @@ jobs:
           } 2>&1 | tee ../android-derleme.log
       - name: Derleme günlüğünü sakla
         if: always()
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mobil-gunluk
@@ -91,6 +97,7 @@ jobs:
           } 2>&1 | tail -300 > ../ios-derleme.log
       - name: Derleme günlüğünü sakla
         if: always()
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mobil-gunluk
