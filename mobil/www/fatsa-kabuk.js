@@ -14,7 +14,7 @@
   if (window.__fatsaKabuk) return;
   window.__fatsaKabuk = true;
 
-  const ARTIFACT_ID = 'JXMG2pe3Gakn1a1Pamq7HL';
+  const ARTIFACT_ID = 'MdgQZ3BjREgUnbXaPcv69J';
   const GIRIS = [/^\/login(\/|$)/, /^\/logout(\/|$)/, /^\/magic-link(\/|$)/, /^\/verify/, /^\/auth(\/|$)/,
     /^\/oauth(\/|$)/, /^\/sso/, /^\/api\//, /^\/cdn-cgi\//, /^\/onboarding/, /^\/legal/, /^\/consent/];
   const TEST = !!window.__fatsaKabukTest;       // testte claude.ai yerine sahte sunucu

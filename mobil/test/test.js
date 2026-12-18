@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const ID = 'JXMG2pe3Gakn1a1Pamq7HL';
+const ID = 'MdgQZ3BjREgUnbXaPcv69J';
 const KABUK = fs.readFileSync(path.join(__dirname, '..', 'www', 'fatsa-kabuk.js'), 'utf8');
 
 const artifact = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
