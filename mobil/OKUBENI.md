@@ -58,8 +58,9 @@ Yıllık 99 $ Apple Developer hesabıyla süre 1 yıla çıkar ve TestFlight ile
 - Android'de Fatsa çerçevesi için üçüncü taraf çerezleri açıktır.
 - `.github/workflows/mobil.yml`: `mobil/` değişince APK derlenir ve Sürümler sayfasına konur;
   iPhone projesi imzasız derlenip denetlenir.
-- APK imza anahtarı (`android/app/fatsa-imza.p12`) depodadır: yeni sürüm eskinin üzerine
-  kurulabilsin diye. Yalnız bu depodan indirilen APK'yı kurun.
+- APK imza anahtarı depoda tutulmaz; GitHub gizli değerlerinden gelir (`FATSA_IMZA_P12`: PKCS12
+  dosyasının base64 hali, `FATSA_IMZA_SIFRE`). Değerler yoksa derleme durur. Aralık 2026'da anahtar
+  yenilendi: 1.0.8 ve öncesi kurulu telefonda eski uygulama silinip yenisi bir kez kurulur.
 - Test: `npm test` (Playwright ile sahte Claude sayfasında 13 kontrol).
 - Sınır: gerçek, oturum açık Claude sayfasında henüz denenmedi; Claude sayfa yapısını
   değiştirirse görünüm kilidi güncellenmesi gerekebilir.
