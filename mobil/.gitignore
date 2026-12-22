@@ -10,3 +10,6 @@ ios/App/App.xcodeproj/xcuserdata/
 ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
 
 
+
+*.p12
+*.jks

@@ -23,22 +23,24 @@ android {
         }
     }
     // Sabit imza: her yeni APK eskisinin üzerine kurulur (oturum ve ayarlar kalır).
-    // Kişisel, mağaza dışı dağıtım için; anahtar depodadır.
+    // Anahtar ve şifre depoda TUTULMAZ; GitHub Actions gizli değerlerinden (secrets) gelir.
+    // Değerler yoksa release derlemesi durur, yanlış imzalı APK çıkmaz.
+    def imzaDosya = System.getenv("FATSA_IMZA_DOSYA")
+    def imzaSifre = System.getenv("FATSA_IMZA_SIFRE")
     signingConfigs {
         fatsa {
-            storeFile file('fatsa-imza.p12')
-            storeType 'pkcs12'
-            storePassword 'fatsa-mobil'
-            keyAlias 'fatsa'
-            keyPassword 'fatsa-mobil'
+            if (imzaDosya && imzaSifre) {
+                storeFile file(imzaDosya)
+                storeType 'pkcs12'
+                storePassword imzaSifre
+                keyAlias 'fatsa'
+                keyPassword imzaSifre
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.fatsa
-        }
-        debug {
             signingConfig signingConfigs.fatsa
         }
     }

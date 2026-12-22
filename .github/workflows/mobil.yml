@@ -34,9 +34,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: İmza anahtarını hazırla
+        env:
+          IMZA_P12: ${{ secrets.FATSA_IMZA_P12 }}
+          IMZA_SIFRE: ${{ secrets.FATSA_IMZA_SIFRE }}
+        run: |
+          if [ -z "$IMZA_P12" ] || [ -z "$IMZA_SIFRE" ]; then
+            echo "::error::FATSA_IMZA_P12 ve FATSA_IMZA_SIFRE gizli değerleri eksik (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf '%s' "$IMZA_P12" | base64 -d > "$RUNNER_TEMP/fatsa-imza.p12"
+          keytool -list -keystore "$RUNNER_TEMP/fatsa-imza.p12" -storetype PKCS12 -storepass "$IMZA_SIFRE" -alias fatsa > /dev/null
       - name: APK derle
         env:
           FATSA_SURUM_KODU: ${{ github.run_number }}
+          FATSA_IMZA_DOSYA: ${{ runner.temp }}/fatsa-imza.p12
+          FATSA_IMZA_SIFRE: ${{ secrets.FATSA_IMZA_SIFRE }}
         run: |
           set -o pipefail
           {
